@@ -1,0 +1,17 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "smc-todoapp"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+main = ".open-next/worker.js"
+minify = true
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "smc-todoapp-db"
+database_id = "a02b0b23-b29b-4163-a2f2-908fc9816598"
+
+# Static assets
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"

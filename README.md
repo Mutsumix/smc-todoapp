@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TODO App
 
-## Getting Started
+Next.js + SQLite (Cloudflare D1) で構築されたシンプルなTODOアプリケーション。
 
-First, run the development server:
+## 機能
+
+- タスクの追加
+- タスクの完了/未完了の切り替え
+- タスクの編集（ダブルクリック）
+- タスクの削除
+- レスポンシブデザイン
+
+## 技術スタック
+
+- **フロントエンド**: Next.js 16, React 19, Tailwind CSS 4
+- **バックエンド**: Next.js Server Actions
+- **データベース**: SQLite (ローカル) / Cloudflare D1 (本番)
+- **ORM**: Drizzle ORM
+- **ホスティング**: Cloudflare Pages
+
+## ローカル開発
 
 ```bash
+# 依存関係のインストール
+npm install
+
+# データベースのセットアップ
+npm run db:push
+
+# 開発サーバーの起動
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+http://localhost:3000 でアプリにアクセスできます。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cloudflareへのデプロイ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Cloudflare D1 データベースの作成
 
-## Learn More
+```bash
+# Cloudflare にログイン
+npx wrangler login
 
-To learn more about Next.js, take a look at the following resources:
+# D1 データベースを作成
+npx wrangler d1 create smc-todoapp-db
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+コマンドの出力から `database_id` をコピーし、`wrangler.toml` の `database_id` を更新してください。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. データベースのマイグレーション
 
-## Deploy on Vercel
+```bash
+# ローカル D1 にマイグレーション実行
+npx wrangler d1 execute smc-todoapp-db --local --file=migrations/0001_init.sql
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# 本番 D1 にマイグレーション実行
+npx wrangler d1 execute smc-todoapp-db --remote --file=migrations/0001_init.sql
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. デプロイ
+
+```bash
+npm run deploy
+```
+
+## スクリプト
+
+| コマンド | 説明 |
+|---------|------|
+| `npm run dev` | 開発サーバーを起動 |
+| `npm run build` | 本番用ビルド |
+| `npm run start` | 本番サーバーを起動 |
+| `npm run lint` | ESLint を実行 |
+| `npm run db:push` | ローカルDBにスキーマをプッシュ |
+| `npm run preview` | Cloudflare ローカルプレビュー |
+| `npm run deploy` | Cloudflare にデプロイ |
+
+## ライセンス
+
+MIT
